@@ -195,26 +195,31 @@ const bd = {
   },
   async download(cred, env, ctx, file) {
     if (!ctx || !ctx.shareid) throw new Error('会话已过期，请重新解析一次');
-    const jar = new Jar(ctx.jar);
-    // BDUSS 只在这一步注入：sharedownload 需要登录态，而分享页/列目录保持匿名，
-    // 从而绕开「CF 出口 + 真实 BDUSS 取百度页面 → passport 无限重定向」那个死循环。
     const bduss = String((cred && cred.bduss) || env.BDUSS || '').trim();
     if (!bduss) throw new Error('取直链需要百度 BDUSS：请在「凭证」里粘贴你自己的 BDUSS（只存你浏览器）');
-    jar.map.set('BDUSS', bduss);
-    const stoken = String((cred && cred.stoken) || env.BDUSS_STOKEN || '').trim();
-    if (stoken) jar.map.set('STOKEN', stoken);
     // sign / timestamp 已不在分享页 HTML 里（2026-11 改版），改由 share/tplconfig 下发；
     // 该接口必须在列目录之后调用，否则返回 errno 140。
+    //
+    // 关键：取 tplconfig 时**不能带登录态**。此时 bdstoken 为空，请求里若带 BDUSS，
+    // 百度会按登录态校验 -> Auth Login Params Not Corret -> passport 无限重定向。
+    // 所以先用「剥掉 BDUSS 的会话」取 sign，再去注入 BDUSS 走 sharedownload。
     let sign = ctx.sign, ts = ctx.timestamp;
     if (!sign || !ts) {
+      const jarAnon = new Jar(ctx.jar);
+      jarAnon.map.delete('BDUSS'); jarAnon.map.delete('STOKEN');
       const tp = await reqJson(`https://pan.baidu.com/share/tplconfig?surl=1${ctx.surl}&fields=sign,timestamp&view_mode=1&channel=chunlei&web=1&app_id=250528&bdstoken=${ctx.bdstoken || ''}&logid=&clienttype=0`, {
-        jar, headers: { 'X-Requested-With': 'XMLHttpRequest', Referer: `https://pan.baidu.com/s/1${ctx.surl}` },
+        jar: jarAnon, headers: { 'X-Requested-With': 'XMLHttpRequest', Referer: `https://pan.baidu.com/s/1${ctx.surl}` },
       });
       const d = (tp.data && tp.data.data) || {};
       if (d.sign) sign = d.sign;
       if (d.timestamp) ts = String(d.timestamp);
     }
     if (!sign || !ts) throw new Error('取链失败：没拿到 sign/timestamp（分享页或 tplconfig 口径又变了）');
+    // BDUSS 只在这一步注入：sharedownload 需要登录态，其余请求保持匿名。
+    const jar = new Jar(ctx.jar);
+    jar.map.set('BDUSS', bduss);
+    const stoken = String((cred && cred.stoken) || env.BDUSS_STOKEN || '').trim();
+    if (stoken) jar.map.set('STOKEN', stoken);
     // 实测口径（2026-11）：clienttype=0、encrypt=0、不带 path_list、不带 type=nolimit；
     // 带 encrypt=1 或 path_list 一律 errno 118。
     const r = await reqJson(`https://pan.baidu.com/api/sharedownload?app_id=250528&channel=chunlei&clienttype=0&web=1&sign=${encodeURIComponent(sign)}&timestamp=${ts}`, {
