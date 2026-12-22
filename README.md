@@ -2,11 +2,18 @@
 
 把网盘分享链接解析成**真实直链**，交给 1DM+、ADM、aria2 等下载器下载；另带短视频去水印解析。部署在 Cloudflare Pages + Functions，免费额度内运行，**跟着本文一步一步做就能部署出你自己的一个站**。
 
-![Version](https://img.shields.io/badge/版本-v1.9.16-blue) ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages%20%2B%20Functions-f38020) ![License](https://img.shields.io/badge/license-MIT-green) ![Drives](https://img.shields.io/badge/%E7%BD%91%E7%9B%98-11%20%E5%AE%B6-blue) ![Video](https://img.shields.io/badge/%E8%A7%86%E9%A2%91%E8%A7%A3%E6%9E%90-9%20%E5%B9%B3%E5%8F%B0-ff69b4) ![Price](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%88%90%E6%9C%AC-%E5%85%8D%E8%B4%B9%E9%A2%9D%E5%BA%A6%E5%86%85-brightgreen)
+![Version](https://img.shields.io/badge/版本-v1.9.19-blue) ![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages%20%2B%20Functions-f38020) ![License](https://img.shields.io/badge/license-MIT-green) ![Drives](https://img.shields.io/badge/%E7%BD%91%E7%9B%98-11%20%E5%AE%B6-blue) ![Video](https://img.shields.io/badge/%E8%A7%86%E9%A2%91%E8%A7%A3%E6%9E%90-9%20%E5%B9%B3%E5%8F%B0-ff69b4) ![Price](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%88%90%E6%9C%AC-%E5%85%8D%E8%B4%B9%E9%A2%9D%E5%BA%A6%E5%86%85-brightgreen)
 
 **[下载最新版](https://github.com/YiMing918/ym-pan/releases/latest)**
 
 > **定位说清楚**：本站只产直链、**不中转文件流量**（不违反 CF 条款、不吃带宽额度）；解析只用**你自己账号**的凭证调官方接口，没有公共账号池——速度与额度取决于你自己的账号等级。别人家的「免登录解析站」登的是站长养的别人账号（烧号连坐），本站不做那种。
+
+## 直接用（打开就能用）
+
+**在线演示（浏览器打开看解析流程）**：https://pan.ymblog.cc.cd
+
+- **适用软件**：手机/电脑任意浏览器；解析出的直链交给 1DM+、ADM、aria2 等下载器下载。
+- **用法**：把网盘分享链接粘进「① 解析分享」即可看流程；要解析需要你自己网盘账号的凭证。长期用请照下面部署章节搭自己的站，凭证只填在自己站点里。
 
 ## 目录
 - [功能一览](#功能一览)
@@ -52,6 +59,7 @@
 | 视频去水印解析 | 9 个短视频平台粘贴分享文案，出无水印直链、多档清晰度 | ④ 视频解析 |
 | 扫码登录拿凭证 | 9 家网盘在凭证卡里扫码自动填凭证，不用挖 Cookie | ② 我的凭证 |
 | 站长保险箱 | 站长把各家凭证存进自己云端一次，换任何设备输口令免填 | ② 我的凭证 → 站长保险箱 |
+| 凭证加密备份 | 本机凭证加密保存，还能口令加密导出文件、换设备导入 | ② 我的凭证 → 导出/导入备份 |
 | 接口自检 | 一键测 11 家网盘官网接口通不通，哪家坏了先看这里 | ③ 接口自检 |
 | 看门狗自巡检 | GitHub 上的机器人每天自动巡检全站，能修的自己修、修不了开单留痕 | 仓库 Actions / Issues（问题帖） |
 
@@ -144,7 +152,8 @@
 - **多路线互备**：123 双接口路线、蓝奏多个官方域名同码轮试、夸克/UC 双网关——一条路线坏了自动换另一条。
 
 ### ② 我的凭证
-- **11 家凭证集中一表**：每家一个输入框，带「从哪拿」的占位提示；只存**本机浏览器**，随解析请求发给本站函数、用完即弃、不落盘。
+- **11 家凭证集中一表**：每家一个输入框，带「从哪拿」的占位提示；只存**本机浏览器**且**加密保存**（v1.9.17 起：浏览器保管的设备密钥 AES-256-GCM 加密，存储里只有密文，旧明文打开页面自动迁移；站长口令同样加密存），随解析请求发给本站函数、用完即弃、不落盘。边界：防的是别人拷走浏览器存储单独看；解锁中的设备打开本站仍可正常使用。
+- **口令加密导出/导入备份（v1.9.17）**：凭证卡里点「口令加密导出备份」，自己设口令（至少 8 位）导出一个加密文件（PBKDF2 31 万轮 + AES-256-GCM，文件里没有明文），换手机/清浏览器后「导入备份」输同一口令恢复；忘口令备份打不开、本站也找不回。备份不含站长保险箱口令。
 - **自动回写**：夸克/UC 的 Cookie 每次响应都会轮换新值（`__puus`），本站自动把新 Cookie 回写到你本地凭证，不用手动追着换。
 - **扫码登录（百度/阿里/夸克/UC/移动/天翼/光鸭/123/迅雷 9 家）+ 账号密码登录（仅小飞机 1 家）**：没有电脑、不会挖 Cookie 也没关系——凭证卡里点「扫码登录」，用对应 App 扫码确认即可，凭证自动填进表格（站长解锁保险箱时自动同步进保险箱）；阿里、迅雷扫码会连刷新令牌一起存，解析时自动换新令牌、基本不用再扫；123 扫码与 123 官网登录页同款通道（123 App 扫一扫或微信扫均可；App 扫不需绑微信，站长 2026-11-10 已真扫成功；微信扫需账号绑过微信），迅雷扫码是其官网登录页同款的 OAuth2 设备码流程（扒官方账号 SDK 源码复刻，用手机迅雷 App 扫）。小飞机官方没扫码通道但其接口支持账密，填账号密码即可登录，**密码只透传给官方换令牌、本站不保存**。123 账密登录已删除：官方按登录 IP 做风控，本站请求从境外服务器发出恒被判「境外登录风险」（2026-11-10 真账号实测），走不通的功能不留；手填 Authorization 照旧可用（两种方法并存互备：扫码坏了用手填，手填找不到用扫码）。协议逐项对照久经验证的开源实现与官方前端代码（百度 passport、夸克/UC CAS、阿里 passport mini_login、移动 orchestration 签名流、天翼 logbox、光鸭设备码流、123 官网 qr-code 接口、迅雷账号 SDK 设备码流）；看门狗每天逐家探活 9 家扫码通道。
 - **缺凭证提示**：哪家没填、解析时必须要哪项（如阿里取链必须 Authorization），页面会明确点名提示，不给含糊报错。
@@ -256,7 +265,7 @@
 5. 忘口令：点「忘口令？用恢复码重置」输恢复码即可；恢复码也丢了，看 MAINTENANCE.md 的 Cloudflare 后台终极重置法。
 
 ### 第七步：扫码绑定夸克巡检（站长专用，可选但推荐）
-1. 在「②」下方「夸克巡检凭证（扫码绑定）」点生成二维码。
+1. 首次绑定先按第六步的方法开启站长设置窗口（30 分钟内有效，防陌生人抢绑；已绑定过再重绑则要带巡检口令）。然后在「②」下方「夸克巡检凭证（扫码绑定）」点生成二维码。
 2. 手机打开**夸克网盘 App** 扫码并确认登录（码过期会自动换新，页面有倒计时；扫完要立刻在 App 里确认）。
 3. 绑定后巡检接口 `/api/patrol` 即可用该凭证做真解析自检；日常由看门狗/巡检脚本带巡检口令调用，本人不用管。
 
@@ -322,12 +331,12 @@
 1. 打开 [Cloudflare 控制台](https://dash.cloudflare.com/) 并登录 → 左侧菜单点 **Workers 和 Pages** → 点 **创建应用程序**（Create application）→ 选 **Pages** 页签 → 点 **连接到 Git**（Connect to Git）。
 2. 第一次用会让你授权 Cloudflare 访问 GitHub：点授权按钮跳到 GitHub，选你的账号、允许访问你 Fork 的那个仓库，确认。**做到这里你应该看到**：回到 CF 后，仓库列表里能看到你 Fork 的 `ym-pan` 仓库。
 3. 点选该仓库 → 点 **开始设置**（Begin setup），来到构建设置页：
-- **项目名称**：填 `ym-pan`（这决定你的免费地址是 `ym-pan.pages.dev`；想换名字也行，记住它后面绑域名要用）。
+- **项目名称**：填一个你喜欢的名字，如 `my-pan`（这决定你的免费地址，形如 `你的项目名.pages.dev`，即项目名加 .pages.dev；记住它后面绑域名要用）。
 - **生产分支**：`main`。
 - **框架预设**（Framework preset）：选 **无 / None**。
 - **构建命令**（Build command）：**留空，什么都不填**。
 - **构建输出目录**（Build output directory）：填 `/`（一个斜杠，表示仓库根目录就是成品）。
-4. 点 **保存并部署**（Save and Deploy），等大约 1 分钟。**做到这里你应该看到**：部署状态变绿，出现一个 `https://ym-pan.pages.dev`（或你项目名对应的）地址，点开能看到本站的页面——五块卡片（解析分享/我的凭证/接口自检/视频解析/说明卡）都在。
+4. 点 **保存并部署**（Save and Deploy），等大约 1 分钟。**做到这里你应该看到**：部署状态变绿，出现一个 `https://你的项目名.pages.dev`地址，点开能看到本站的页面——五块卡片（解析分享/我的凭证/接口自检/视频解析/说明卡）都在。
 5. 先别关页面，接着做[部署后必做配置](#部署后必做配置)（绑 KV + 设巡检口令），不然保险箱和巡检用不了。
 
 </details>
@@ -378,7 +387,7 @@
 
 3. 触发第一次部署：随便改一个小文件提交推送（比如在网页上点 README → 铅笔图标 → 随便加个空行 → Commit changes 提交）；或者去仓库 **Actions** 页 → 左侧选 **deploy** 工作流 → 点 **Run workflow**（运行工作流）手动跑一次。
 4. 在 **Actions** 页盯着这次运行：点进去能看到两大步——「冒烟测试」和「推送部署到 Cloudflare Pages」。**做到这里你应该看到**：两步全绿、整行变绿勾。冒烟测试那步红了，后面部署步根本不会跑（这是自检门在保护你，不是机器人坏了）。
-5. 打开 `https://ym-pan.pages.dev` 确认页面出来，再接着做[部署后必做配置](#部署后必做配置)。
+5. 打开你的 `https://你的项目名.pages.dev` 地址确认页面出来，再接着做[部署后必做配置](#部署后必做配置)。
 
 </details>
 
@@ -426,7 +435,7 @@ npx wrangler@3 pages deploy dist --project-name ym-pan --branch main
 
 Windows 电脑没有 `cp` 命令的，用文件管理器手动做同样的事：新建 `dist` 文件夹，把 `index.html`、`_headers` 拷进去，再建 `dist/functions` 把 `functions` 文件夹里的文件全拷进去，然后只执行最后一行部署命令。
 
-**做到这里你应该看到**：终端最后打印出 `https://ym-pan.pages.dev` 之类的部署成功地址。之后每次更新：重新拷文件覆盖 `dist`、再跑最后一行即可。
+**做到这里你应该看到**：终端最后打印出 `https://你的项目名.pages.dev` 之类的部署成功地址。之后每次更新：重新拷文件覆盖 `dist`、再跑最后一行即可。
 
 </details>
 
@@ -463,7 +472,7 @@ Windows 电脑没有 `cp` 命令的，用文件管理器手动做同样的事：
 1. 把直传专用包 zip **解压**到一个文件夹。**做到这里你应该看到**：文件夹打开第一层就直接是 `_worker.js`、`index.html` 和 `_headers` 三个文件（**没有 `functions` 文件夹**——直传包的后端已经合成进 `_worker.js` 了，这才是对的；如果你看到的是 `functions` 文件夹，说明下错成普通部署包了，回去换带 `-worker-` 的）。如果解压出来先是一层同名文件夹，进去把里面那层的内容当准（上传时要保证 `index.html` 在上传内容的最外层）。
 2. 打开 CF 控制台 → **Workers 和 Pages** → **创建** → **Pages** → **上传资产**（Upload assets）。
 3. 项目名填 `ym-pan`，把解压出的**全部内容**拖进上传区（或点选择把三个文件一起选上），点部署。
-4. 等它传完变绿，**做到这里你应该看到**：你的 `ym-pan.pages.dev` 地址，打开是完整页面。
+4. 等它传完变绿，**做到这里你应该看到**：你的 `你的项目名.pages.dev` 地址，打开是完整页面。
 5. 接着做[部署后必做配置](#部署后必做配置)——绑 KV、环境变量这些在后台项目页里配，与上传方式无关。
 
 </details>
@@ -557,7 +566,7 @@ fetch('/api/owner', { method: 'POST', headers: { 'Content-Type': 'application/js
 
 **第三层：ym-dash 外部探活（自动，每 30 分钟）**
 作者另有一套站点健康看板 **ym-dash** 在盯着本站：它每 30 分钟从外部请求一次本站首页，看板上绿灯/红灯 + 响应时间一目了然。你部署自己的站也可以这样盯：
-- 若你也部署了 ym-dash（同一作者的测活看板项目）：打开 ym-dash → 登录 → 在站点管理里点**添加站点** → 名称填 `ym-pan`（随便起）、地址填**你自己的站点地址**（如 `https://ym-pan.pages.dev` 或你绑的自定义域）→ 保存。**做到这里你应该看到**：看板列表里出现你刚加的站，等一轮（最迟 30 分钟）或手动点一次检测，状态变绿就是探活在正常工作了。
+- 若你也部署了 ym-dash（同一作者的测活看板项目）：打开 ym-dash → 登录 → 在站点管理里点**添加站点** → 名称填 `ym-pan`（随便起）、地址填**你自己的站点地址**（如 `https://你的项目名.pages.dev` 或你绑的自定义域）→ 保存。**做到这里你应该看到**：看板列表里出现你刚加的站，等一轮（最迟 30 分钟）或手动点一次检测，状态变绿就是探活在正常工作了。
 - 没有 ym-dash 也行：任何「网站可用性监测」服务（如 UptimeRobot，免费）新建一个 HTTP 监测、填你的站点地址，效果一样。
 
 ### 保活：这个站需不需要「保活」
@@ -590,7 +599,7 @@ fetch('/api/owner', { method: 'POST', headers: { 'Content-Type': 'application/js
 | baiduwp | [yuantuo666/baiduwp](https://github.com/yuantuo666/baiduwp) | — | 百度分享解析流程对照 |
 | netdisk-fast-download（NFD） | [qaiu/netdisk-fast-download](https://github.com/qaiu/netdisk-fast-download) | [nfd-parser.github.io](https://nfd-parser.github.io) | 夸克/UC/蓝奏/小飞机/123 口径对照 |
 | OpenList | [OpenListTeam/OpenList](https://github.com/OpenListTeam/OpenList) | [文档 doc.oplist.org](https://doc.oplist.org) | 123 开放平台口径与各驱动实现对照 |
-| xiaoya-alist | [DDS-Derek/xiaoya-alist](https://github.com/DDS-Derek/xiaoya-alist) | — | 夸克扫码登录的二维码内容格式（久经验证的实现） |
+| xiaoya-alist | [xiaoyaDev/xiaoya-alist](https://github.com/xiaoyaDev/xiaoya-alist) | — | 夸克扫码登录的二维码内容格式（久经验证的实现） |
 | feijipan-api | markcxx/feijipan-api（原仓库与演示站均已下线，链接失效） | — | 小飞机网盘接口对照（开发时参考） |
 | MediaGet | [hotier/MediaGet](https://github.com/hotier/MediaGet) | [get.hotier.de5.net](https://get.hotier.de5.net) | 视频解析口径主对照（其仓库 API.md） |
 | media-parser | [ucmao/media-parser](https://github.com/ucmao/media-parser) | — | 视频口径对照（快手等平台） |
@@ -873,6 +882,9 @@ README.md                   你正在看的这份
 
 ## 版本历史
 
+- **v1.9.19（2026-12-17）**：外部审计核验修复批：①视频解析短链跳转逐跳复检——此前已识别平台的 fetchText 只查入口、跳转由 fetch 自动跟随，t.cn 等谁都能生成的短链跳到本机/内网/云元数据地址可绕过（SSRF），现手动逐跳跟随、每跳过 SSRF 护栏、跨源跳转摘 Cookie/Authorization；②站长口令哈希升级 PBKDF2-SHA256 10 万轮（v3 格式，Workers 硬顶）——此前加盐单轮 SHA-256 在 KV 泄露后可快速离线爆破，旧格式验过即懒升级、站长无感，owner 与 parse 保险箱兜底两处同口径；③夸克巡检首次扫码绑定加门（须在站长设置窗口内或带巡检口令），堵部署后被抢绑的窗口。定向测试新增短链跳私网、跨源摘凭证、旧哈希升级 v3、首次绑定门四项。
+- **v1.9.18（2026-12-12）**：全球同类对照补短板 + 全自动验收：凭证输入框改密码型遮罩（点「显示」才露原文，防旁人瞄屏）；解析历史（分享链接+提取码）与凭证同口径本机加密保存；新增上游感知管线（每周自动查口径来源仓库新动态，有变化开 Issue 留痕并更新基线，不静默过期；协议级变化不能机械自动合并，靠 Issue 提醒人工/AI 跟进，访客侧有手填/多路线兜底）；GitHub Actions 依赖改 Dependabot 每周自动提 PR、测试全过自动合并（不过不合并、留 PR 留痕）。
+- **v1.9.17（2026-12-12）**：借 YunGet 的凭证保管与故障自愈思路（只借思路、代码自研，YunGet 为 AGPL 未抄代码）：①访客凭证与站长口令改本机加密保存（WebCrypto AES-256-GCM、设备密钥不可导出存 IndexedDB，旧明文自动迁移，不支持加密的浏览器明示回落），新增口令加密导出/导入备份（PBKDF2-SHA256 31 万轮 + AES-256-GCM，只导入本站已知字段）；②百度故障自愈：取页/验码/列目录/取签名/取直链遇 429/503 按 Retry-After 冷却自动重试（封顶 5 秒、最多 2 次，冷却太久直接报秒数），直链被 403 或签名过期（-21）自动换新签名重试一次，旧会话列目录 403 自动重新打开分享再列；转存等有副作用请求不自动重发，风控 errno 不重试。新增 tests/cred-crypto.mjs 与冒烟用例（429 冷却、403 换链）。
 - **v1.9.16（2026-11-30）**：123 取链报错分清三种——没令牌、令牌失效、分享方流量包用完（5113），分别给出明确提示。
 - **v1.9.15（2026-11-29）**：百度取直链按 wangshifenfei 实测修复（issue #3）：jsToken 不是必需参数，errno 118 的真因是 encrypt=1 与 path_list。列目录全程匿名（cred 不再强制 BDUSS、不预置进会话罐），新口径无条件优先、老口径只作兜底；sign/timestamp 改由 share/tplconfig 取、且必须用剥掉 BDUSS 的会话（带登录态会进 passport 死循环）；sharedownload 改 clienttype=0、去掉 type=nolimit、sekey 用 BDCLND 原值。直取优先、取不到再走 v1.9.14 的转存兜底（保留作第二道）。
 - **v1.9.14（2026-11-29）**：百度取直链补转存兜底（issue #3 后半）：改版后 `api/sharedownload` 有时回加密串（list 是字符串）或 118/113 错误、拿不到明文链接，现在这类情况自动把文件转存进访客自己的网盘（`/ym-pan-transfer` 按日期分子文件夹，前天以前的自动清理），再用 filemetas 取自己网盘的 PCS 直链。只对访客自己的 BDUSS 走兜底；部署者的 env 兜底凭证不转存（防把文件塞进部署者网盘），会明确报错提示改填自己的 BDUSS。另说明：分享直链约 100KB/s 是百度对非会员账号的服务端限速，解析端解除不了；转存后走自己网盘的下载通道，通常比分享直链快。
